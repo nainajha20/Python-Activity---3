@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Order queue — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container compact-page-hero"><div class="eyebrow">ORDER PROCESSING · FIFO QUEUE</div><h1>Order <em>queue.</em></h1><p>Orders are processed strictly in the order they were placed. The oldest waiting order is always at the front of the queue.</p></section>
+<section class="container dashboard-section">
+  <section class="data-panel">
+    <div class="panel-heading"><div><div class="eyebrow">WAITING</div><h2>Queue · {{ queue_length }} order(s)</h2></div><span class="panel-tag">COLLECTIONS.DEQUE</span></div>
+    <form method="post" action="{% url 'order_process_next' %}" class="queue-action">{% csrf_token %}
+      <button class="btn btn-dark btn-small" type="submit" {% if not queue %}disabled{% endif %}>Process next order{% if next_order %} ({{ next_order.order_number }}){% endif %} →</button>
+    </form>
+    {% for order in queue %}
+      <div class="queue-row">
+        <span class="queue-number">{{ forloop.counter|stringformat:"02d" }}</span>
+        <div><strong>{{ order.order_number }}{% if forloop.first %} <span class="status-pill">NEXT</span>{% endif %}</strong><small>{{ order.customer.full_name }} · {{ order.created_at|date:"d M, h:i A" }}</small></div>
+        <b>₹{{ order.grand_total|floatformat:0 }}</b>
+        <form method="post" action="{% url 'order_cancel' order.id %}">{% csrf_token %}<button class="btn btn-outline btn-small danger" type="submit">Cancel</button></form>
+      </div>
+    {% empty %}
+      <div class="data-empty">The queue is empty. New orders will appear here as soon as customers check out.</div>
+    {% endfor %}
+  </section>
+
+  <section class="data-panel recent-orders-panel">
+    <div class="panel-heading"><div><div class="eyebrow">IN PROGRESS</div><h2>Processing and shipped</h2></div></div>
+    {% if in_progress %}
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th><th>Payment</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for order in in_progress %}
+        <tr>
+          <td><strong>{{ order.order_number }}</strong></td>
+          <td>{{ order.customer.full_name }}</td>
+          <td><span class="status-pill {{ order.status|lower }}">{{ order.get_status_display }}</span></td>
+          <td>₹{{ order.grand_total|floatformat:2 }}</td>
+          <td>{{ order.payment.get_method_display }}</td>
+          <td class="row-actions">
+            <form method="post" action="{% url 'order_advance' order.id %}" class="inline-form">{% csrf_token %}<button class="btn btn-outline btn-small" type="submit">{% if order.status == 'PROCESSING' %}Mark shipped{% else %}Mark delivered{% endif %}</button></form>
+            {% if order.status == 'PROCESSING' %}<form method="post" action="{% url 'order_cancel' order.id %}" class="inline-form">{% csrf_token %}<button class="btn btn-outline btn-small danger" type="submit">Cancel</button></form>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<div class="data-empty">No orders are being processed right now.</div>{% endif %}
+  </section>
+</section>
+{% endblock %}

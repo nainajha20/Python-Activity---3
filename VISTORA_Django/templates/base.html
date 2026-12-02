@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <title>{% block title %}VISTORA — Smarter shopping{% endblock %}</title>
+  <meta name="description" content="Discover thoughtful products, compare prices and shop with insight at VISTORA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script defer src="{% static 'js/main.js' %}"></script>
+</head>
+<body>
+  <div class="announcement">A considered shopping experience, built around you <span>✳</span></div>
+  <header class="site-header">
+    <div class="nav-wrap container">
+      <a class="brand" href="{% url 'home' %}" aria-label="VISTORA home">
+        <span class="brand-mark">V</span>
+        <span class="brand-type"><strong>VISTORA</strong><small>SHOP WITH INSIGHT</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+        <a class="{% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'products' %}">Shop</a>
+        <a class="{% if request.resolver_match.url_name == 'price_compare' %}active{% endif %}" href="{% url 'price_compare' %}">Price compare</a>
+        {% if user.is_staff %}
+        <a class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}" href="{% url 'insights' %}">Insights</a>
+        <a class="{% if request.resolver_match.url_name == 'sales_report' %}active{% endif %}" href="{% url 'sales_report' %}">Reports</a>
+        <a class="{% if request.resolver_match.url_name == 'order_queue' %}active{% endif %}" href="{% url 'order_queue' %}">Orders</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        <a class="bag-link" href="{% url 'cart' %}">Bag <span class="bag-count">{{ cart_item_count }}</span></a>
+        <a class="admin-link" href="/admin/">Manage</a>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container message-stack" aria-live="polite">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}"><span>{{ message }}</span><button type="button" class="message-close" aria-label="Dismiss message">×</button></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark">V</span><span class="brand-type"><strong>VISTORA</strong><small>SHOP WITH INSIGHT</small></span></a>
+      <span>Smarter shopping. Better insights.</span>
+      <a href="{% url 'products' %}">Explore the collection ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

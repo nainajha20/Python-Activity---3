@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container compact-page-hero"><div class="eyebrow">ALMOST YOURS</div><h1>Checkout<span>.</span></h1><p>Enter your delivery details and review your final amount.</p></section>
+<section class="container checkout-layout">
+  <form class="checkout-form" method="post" novalidate>
+    {% csrf_token %}
+    <div class="checkout-panel"><div class="panel-heading"><span class="step-number">01</span><div><h2>Delivery details</h2><p>Where should we send your order?</p></div></div>
+      {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+        {% for field in form %}{% if field.name != 'payment_method' %}<label class="form-field {% if field.name == 'address' %}field-span{% endif %}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<span class="field-errors">{{ field.errors|join:", " }}</span>{% endif %}</label>{% endif %}{% endfor %}
+      </div>
+    </div>
+    <div class="checkout-panel"><div class="panel-heading"><span class="step-number">02</span><div><h2>Payment method</h2><p>Choose how this demo order will be recorded.</p></div></div>
+      <div class="payment-options">{% for radio in form.payment_method %}<label class="payment-option">{{ radio.tag }}<span class="payment-option-copy"><strong>{{ radio.choice_label }}</strong><small>{% if forloop.first %}Pay when your order arrives{% else %}Demo record only — no payment credentials requested{% endif %}</small></span></label>{% endfor %}</div>
+      {% if form.payment_method.errors %}<span class="field-errors">{{ form.payment_method.errors|join:", " }}</span>{% endif %}
+      <div class="upi-qr-panel" id="upi-qr-panel" hidden>
+        <img src="{{ upi_qr_data_uri }}" alt="Demo UPI QR code for ₹{{ bill.grand_total|floatformat:2 }}">
+        <div><strong>Demo UPI QR · ₹{{ bill.grand_total|floatformat:2 }}</strong><p>Configured UPI ID: <code>{{ demo_upi_id }}</code></p><p>Scanning opens a payment request, but does not verify payment or mark this order as paid.</p></div>
+      </div>
+    </div>
+    <button class="btn btn-dark btn-full place-order-button" type="submit">Place order · ₹{{ bill.grand_total|floatformat:2 }} <span>↗</span></button>
+  </form>
+  <aside class="bill-card checkout-summary"><div class="bill-title"><div class="eyebrow">YOUR ORDER</div><h2>{{ cart_rows|length }} item{% if cart_rows|length != 1 %}s{% endif %}</h2></div>
+    {% for row in cart_rows %}<div class="checkout-product"><span class="checkout-product-qty">{{ row.quantity }}×</span><span>{{ row.product.name }}</span><strong>₹{{ row.line_total|floatformat:2 }}</strong></div>{% endfor %}
+    <div class="bill-line"><span>Subtotal</span><strong>₹{{ bill.subtotal|floatformat:2 }}</strong></div>
+    <div class="bill-line discount-line"><span>Discount</span><strong>− ₹{{ bill.discount|floatformat:2 }}</strong></div>
+    <div class="bill-line"><span>Tax</span><strong>₹{{ bill.tax|floatformat:2 }}</strong></div>
+    <div class="bill-line"><span>Delivery</span><strong>{% if bill.delivery %}₹{{ bill.delivery|floatformat:2 }}{% else %}<span class="free-text">FREE</span>{% endif %}</strong></div>
+    <div class="bill-total"><span>Final amount</span><strong>₹{{ bill.grand_total|floatformat:2 }}</strong></div>
+    <p class="bill-note">Online payment options are simulated for this demo. No bank, card or UPI credentials are collected.</p>
+  </aside>
+</section>
+<script>
+  (() => {
+    const panel = document.getElementById('upi-qr-panel');
+    const options = document.querySelectorAll('input[name="payment_method"]');
+    const refresh = () => {
+      const selected = document.querySelector('input[name="payment_method"]:checked');
+      panel.hidden = !selected || selected.value !== 'UPI_DEMO';
+    };
+    options.forEach((option) => option.addEventListener('change', refresh));
+    refresh();
+  })();
+</script>
+{% endblock %}

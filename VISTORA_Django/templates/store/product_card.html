@@ -1,0 +1,21 @@
+{% load static %}
+<article class="product-card">
+  <a class="product-image-wrap" href="{% url 'product_detail' product.slug %}">
+    {% if product.discount_percent %}<span class="sale-badge">{{ product.discount_percent }}% off</span>{% endif %}
+    <img src="{% static product.image %}" alt="{{ product.name }}" loading="lazy">
+    <span class="quick-view">View details ↗</span>
+  </a>
+  <div class="product-card-info">
+    <div class="product-meta"><span>{{ product.category.name }}</span><span>{{ product.brand }}</span></div>
+    <h3><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3>
+    <p class="product-short">{{ product.short_description }}</p>
+    <div class="product-bottom">
+      <div class="price-stack"><strong>₹{{ product.price|floatformat:0 }}</strong>{% if product.mrp > product.price %}<del>₹{{ product.mrp|floatformat:0 }}</del>{% endif %}</div>
+      <form method="post" action="{% url 'cart_add' product.id %}">
+        {% csrf_token %}<input type="hidden" name="quantity" value="1"><input type="hidden" name="next" value="/products/">
+        <button class="icon-add" type="submit" {% if not product.stock %}disabled{% endif %} aria-label="Add {{ product.name }} to bag">{% if product.stock %}+{% else %}−{% endif %}</button>
+      </form>
+    </div>
+    {% if not product.stock %}<span class="stock-note">Out of stock</span>{% endif %}
+  </div>
+</article>

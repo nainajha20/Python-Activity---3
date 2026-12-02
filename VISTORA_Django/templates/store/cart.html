@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Your bag — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container compact-page-hero"><div class="eyebrow">YOUR PICKS</div><h1>Your bag<span>.</span></h1><p>Take one more look at what you've found.</p></section>
+<section class="container cart-layout">
+  <div class="cart-list">
+    {% for row in cart_rows %}
+      <article class="cart-item">
+        <a class="cart-item-image" href="{% url 'product_detail' row.product.slug %}"><img src="{% static row.product.image %}" alt="{{ row.product.name }}"></a>
+        <div class="cart-item-info"><div class="eyebrow">{{ row.product.category.name }}</div><h3><a href="{% url 'product_detail' row.product.slug %}">{{ row.product.name }}</a></h3><p>Code: {{ row.product.sku }}</p><strong>₹{{ row.unit_price|floatformat:2 }}</strong></div>
+        <form class="cart-quantity" method="post" action="{% url 'cart_update' row.product.id %}">{% csrf_token %}<label>Qty<input type="number" name="quantity" value="{{ row.quantity }}" min="1" max="{{ row.product.stock }}"></label><button class="small-action" type="submit">Update</button></form>
+        <div class="cart-item-total"><strong>₹{{ row.line_total|floatformat:2 }}</strong><form method="post" action="{% url 'cart_remove' row.product.id %}">{% csrf_token %}<button class="remove-link" type="submit">Remove</button></form></div>
+      </article>
+    {% empty %}
+      <div class="empty-state cart-empty"><span>◇</span><h2>Your bag is taking a break.</h2><p>Explore the collection and add something you love.</p><a class="btn btn-dark" href="{% url 'products' %}">Explore products ↗</a></div>
+    {% endfor %}
+    {% if cart_rows %}<a class="text-link continue-link" href="{% url 'products' %}">← Continue shopping</a>{% endif %}
+  </div>
+  {% if cart_rows %}
+  <aside class="bill-card">
+    <div class="bill-title"><div class="eyebrow">ORDER SUMMARY</div><h2>At a glance</h2></div>
+    <div class="bill-line"><span>Subtotal</span><strong>₹{{ bill.subtotal|floatformat:2 }}</strong></div>
+    <div class="bill-line discount-line"><span>Discount</span><strong>− ₹{{ bill.discount|floatformat:2 }}</strong></div>
+    <div class="bill-line"><span>Tax</span><strong>₹{{ bill.tax|floatformat:2 }}</strong></div>
+    <div class="bill-line"><span>Delivery</span><strong>{% if bill.delivery %}₹{{ bill.delivery|floatformat:2 }}{% else %}<span class="free-text">FREE</span>{% endif %}</strong></div>
+    <div class="bill-total"><span>Estimated total</span><strong>₹{{ bill.grand_total|floatformat:2 }}</strong></div>
+    <a class="btn btn-dark btn-full" href="{% url 'checkout' %}">Continue to checkout <span>↗</span></a>
+    <p class="bill-note">Final amount is confirmed at checkout. Taxes and delivery are calculated using the displayed VISTORA demo rules.</p>
+    <div class="bill-rule">5% off above ₹5,000 · Free delivery above ₹3,000</div>
+  </aside>
+  {% endif %}
+</section>
+{% endblock %}

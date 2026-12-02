@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} — VISTORA{% endblock %}
+{% block content %}
+<div class="container breadcrumb"><a href="{% url 'home' %}">Home</a><span>/</span><a href="{% url 'products' %}">Shop</a><span>/</span><span>{{ product.name }}</span></div>
+<section class="container detail-layout">
+  <div class="detail-image"><img src="{% static product.image %}" alt="{{ product.name }}"></div>
+  <div class="detail-copy">
+    <div class="eyebrow">{{ product.category.name }}{% if product.brand %} · {{ product.brand }}{% endif %}</div>
+    <h1>{{ product.name }}</h1>
+    <div class="rating-line"><span class="stars">★★★★★</span><span>{% if review_count %}{{ average_rating|floatformat:1 }} / 5 · {{ review_count }} reviews{% else %}No reviews yet{% endif %}</span></div>
+    <div class="detail-price"><strong>₹{{ product.price|floatformat:2 }}</strong>{% if product.mrp > product.price %}<del>₹{{ product.mrp|floatformat:2 }}</del><span class="discount-pill">{{ product.discount_percent }}% off</span>{% endif %}</div>
+    <p class="detail-description">{{ product.description }}</p>
+    <div class="stock-status">{% if product.stock %}<span class="in-stock-dot"></span>{{ product.stock }} in stock{% else %}<span class="out-stock-dot"></span>Currently unavailable{% endif %}</div>
+    <div class="sku-line">Product code <strong>{{ product.sku }}</strong></div>
+    <form class="detail-add-form" method="post" action="{% url 'cart_add' product.id %}">
+      {% csrf_token %}<label>Quantity<input type="number" name="quantity" value="1" min="1" max="{{ product.stock|default:1 }}" {% if not product.stock %}disabled{% endif %}></label>
+      <button type="submit" class="btn btn-dark" {% if not product.stock %}disabled{% endif %}>Add to bag <span>↗</span></button>
+    </form>
+    <div class="detail-perks"><span>✓ Secure order record</span><span>✓ Clear price breakdown</span><span>✓ Stock checked at checkout</span></div>
+  </div>
+</section>
+<section class="container review-section">
+  <div class="review-heading"><div><div class="eyebrow">CUSTOMER NOTES</div><h2>Reviews & ratings</h2><p>What shoppers are saying about this product.</p></div><span class="review-average">{% if review_count %}<strong>{{ average_rating|floatformat:1 }}</strong><small>out of 5</small>{% else %}<strong>—</strong><small>no rating yet</small>{% endif %}</span></div>
+  <div class="review-columns">
+    <div class="review-list">
+      {% for review in reviews %}<article class="review-card"><div class="review-card-top"><strong>{{ review.customer_name }}</strong><span class="stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span></div><h3>{{ review.title }}</h3><p>{{ review.body }}</p><small>{{ review.created_at|date:"d M Y" }}</small></article>{% empty %}<div class="empty-note">No reviews yet. Be the first to share a product note.</div>{% endfor %}
+    </div>
+    <form class="review-form" method="post">
+      {% csrf_token %}<h3>Leave a review</h3><p>Your experience helps other shoppers make a clear choice.</p>
+      {% for field in review_form %}<label>{{ field.label }}{{ field }}{% if field.errors %}<span class="field-errors">{{ field.errors|join:", " }}</span>{% endif %}</label>{% endfor %}
+      <button class="btn btn-dark btn-full" type="submit">Submit review</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

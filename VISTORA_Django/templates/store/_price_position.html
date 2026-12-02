@@ -1,0 +1,19 @@
+{% if rows %}
+<div class="data-table-wrap"><table class="data-table">
+  <thead><tr><th>Product</th><th>VISTORA</th><th>Cheapest other store</th><th>Gap</th><th>Verdict</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td><strong>{{ row.product }}</strong></td>
+      <td>₹{{ row.our_price|floatformat:0 }}</td>
+      <td>₹{{ row.cheapest_price|floatformat:0 }} <small>· {{ row.cheapest_store }}</small></td>
+      <td>{% if row.difference > 0 %}+₹{{ row.difference|floatformat:0 }}{% elif row.difference < 0 %}−₹{{ row.difference|floatformat:0|cut:"-" }}{% else %}Same{% endif %} <small>({{ row.percent|floatformat:1 }}%)</small></td>
+      <td><span class="status-pill {{ row.verdict|slugify }}">{{ row.verdict }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="sample-note">Gap = VISTORA price minus the cheapest other price (latest price per store, INR only). A positive gap means another store is cheaper.</p>
+{% else %}
+<div class="data-empty">Save at least one comparison price to see how VISTORA compares.</div>
+{% endif %}

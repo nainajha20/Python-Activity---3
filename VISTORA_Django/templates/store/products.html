@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Shop all products — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container">
+  <div class="eyebrow">THE VISTORA COLLECTION</div><h1>Shop the edit<span>.</span></h1><p>Explore the collection and find the right fit for your everyday.</p>
+</section>
+<section class="container shop-layout">
+  <aside class="filter-panel">
+    <div class="filter-title"><strong>Find your product</strong><span>⌕</span></div>
+    <form method="get" action="{% url 'products' %}" class="filter-form">
+      <label>Search<input type="search" name="q" value="{{ filter_form.q.value|default:'' }}" placeholder="Name, brand or keyword"></label>
+      <label>Category{{ filter_form.category }}</label>
+      <label>Product code<input type="text" name="code" value="{{ filter_form.code.value|default:'' }}" placeholder="e.g. VST-AUD-001"></label>
+      {% if filter_form.code.errors %}<div class="field-errors">{{ filter_form.code.errors }}</div>{% endif %}
+      <div class="filter-price"><label>Min price<input type="number" name="min_price" min="0" step="1" value="{{ filter_form.min_price.value|default:'' }}" placeholder="₹ 0"></label><label>Max price<input type="number" name="max_price" min="0" step="1" value="{{ filter_form.max_price.value|default:'' }}" placeholder="₹ 50000"></label></div>
+      <label>Sort by{{ filter_form.sort }}</label>
+      <button class="btn btn-dark btn-full" type="submit">Apply filters</button>
+      <a class="clear-filters" href="{% url 'products' %}">Clear all filters</a>
+    </form>
+  </aside>
+  <div class="shop-results">
+    <div class="results-heading"><div><span class="eyebrow">GOOD FINDS AHEAD</span><h2>All products</h2><p>{{ result_count }} products to explore</p></div><span class="result-count">{{ result_count }} RESULTS</span></div>
+    {% if filter_form.errors %}<div class="form-alert">Some filters were not valid. Check the highlighted field(s).</div>{% endif %}
+    <div class="product-grid product-grid-shop">
+      {% for product in products %}{% include 'store/product_card.html' %}{% empty %}<div class="empty-state"><span>◇</span><h3>No matching products</h3><p>Try a different search or clear the filters.</p><a class="btn btn-outline" href="{% url 'products' %}">Clear filters</a></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Sales report — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container compact-page-hero"><div class="eyebrow">SALES REPORT</div><h1>Sales <em>report.</em></h1><p>Choose a date range, review the figures, then download the report or save it as CSV and JSON files on the server.</p></section>
+<section class="container dashboard-section">
+  <form method="get" class="report-filter">
+    {% for field in form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="field-errors">{{ error }}</span>{% endfor %}</label>{% endfor %}
+    <button class="btn btn-dark btn-small" type="submit">Apply range</button>
+    <a class="btn btn-outline btn-small" href="{% url 'sales_report' %}">All time</a>
+  </form>
+  {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  {% if report %}
+  <div class="dashboard-topline">
+    <div><div class="eyebrow">{% if report.start or report.end %}{{ report.start|default_if_none:"start" }} to {{ report.end|default_if_none:"today" }}{% else %}ALL TIME{% endif %}</div><h2>Summary</h2></div>
+    <div class="export-actions">
+      <a class="btn btn-outline btn-small" href="?{% if query %}{{ query }}&{% endif %}download=csv">Download CSV ↧</a>
+      <a class="btn btn-outline btn-small" href="?{% if query %}{{ query }}&{% endif %}download=json">Download JSON ↧</a>
+      <form method="post" action="{% url 'sales_report_save' %}" class="inline-form">{% csrf_token %}
+        {% if report.start %}<input type="hidden" name="start" value="{{ report.start|date:'Y-m-d' }}">{% endif %}
+        {% if report.end %}<input type="hidden" name="end" value="{{ report.end|date:'Y-m-d' }}">{% endif %}
+        <button class="btn btn-dark btn-small" type="submit">Save CSV + JSON to server</button>
+      </form>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <article class="kpi-card"><span>Revenue</span><strong>₹{{ report.summary.revenue|floatformat:2 }}</strong><small>Final billed amount</small><span class="kpi-icon">↗</span></article>
+    <article class="kpi-card"><span>Orders</span><strong>{{ report.summary.orders }}</strong><small>{{ report.summary.customers }} customer(s)</small><span class="kpi-icon">▤</span></article>
+    <article class="kpi-card"><span>Units sold</span><strong>{{ report.summary.units }}</strong><small>Across all products</small><span class="kpi-icon">◇</span></article>
+    <article class="kpi-card"><span>Average order</span><strong>₹{{ report.summary.average_order|floatformat:2 }}</strong><small>Revenue divided by orders</small><span class="kpi-icon">⌁</span></article>
+  </div>
+  <div class="kpi-grid">
+    <article class="kpi-card"><span>Subtotal</span><strong>₹{{ report.summary.subtotal|floatformat:2 }}</strong><small>Before discount and tax</small></article>
+    <article class="kpi-card"><span>Discounts</span><strong>₹{{ report.summary.discount|floatformat:2 }}</strong><small>5% on subtotals of ₹5,000+</small></article>
+    <article class="kpi-card"><span>Tax</span><strong>₹{{ report.summary.tax|floatformat:2 }}</strong><small>Illustrative 5%</small></article>
+    <article class="kpi-card"><span>Delivery charges</span><strong>₹{{ report.summary.delivery|floatformat:2 }}</strong><small>Free from ₹3,000</small></article>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="data-panel"><div class="panel-heading"><div><div class="eyebrow">BY PRODUCT</div><h2>Product sales</h2></div><span class="panel-tag">PANDAS</span></div>
+      {% if report.by_product %}<div class="data-table-wrap scroll-box"><table class="data-table"><thead><tr><th>Product</th><th>Units</th><th>Sales value</th></tr></thead><tbody>{% for row in report.by_product %}<tr><td><strong>{{ row.product }}</strong></td><td>{{ row.units }}</td><td>₹{{ row.revenue|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="data-empty">No sales in this range.</div>{% endif %}
+    </section>
+    <section class="data-panel"><div class="panel-heading"><div><div class="eyebrow">BY CATEGORY AND PAYMENT</div><h2>Mix</h2></div><span class="panel-tag">PANDAS</span></div>
+      {% for row in report.by_category %}<div class="city-row"><span>{{ row.category }}</span><strong>₹{{ row.revenue|floatformat:0 }}</strong><small>{{ row.units }} units</small></div>{% empty %}<div class="data-empty compact-empty">No category sales in this range.</div>{% endfor %}
+      <div class="subsection-label">Payment methods</div>
+      {% for row in report.by_payment %}<div class="city-row"><span>{{ row.method }}</span><strong>₹{{ row.amount|floatformat:0 }}</strong><small>{{ row.orders }} order(s)</small></div>{% empty %}<div class="data-empty compact-empty">No payments in this range.</div>{% endfor %}
+    </section>
+  </div>
+
+  <section class="data-panel recent-orders-panel"><div class="panel-heading"><div><div class="eyebrow">DAY BY DAY</div><h2>Daily sales</h2></div><span class="panel-tag">PANDAS RESAMPLE</span></div>
+    {% if report.trend %}<div class="data-table-wrap scroll-box"><table class="data-table"><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th><th>7-day average</th><th></th></tr></thead><tbody>{% for row in report.trend %}<tr><td><strong>{{ row.date }}</strong></td><td>{{ row.orders }}</td><td>₹{{ row.revenue|floatformat:2 }}</td><td>₹{{ row.rolling_avg|floatformat:2 }}</td><td style="min-width:160px"><div class="bar-track"><span style="width:{{ row.width }}%"></span></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="data-empty">No orders in this range.</div>{% endif %}
+  </section>
+
+  <section class="data-panel recent-orders-panel"><div class="panel-heading"><div><div class="eyebrow">TRANSACTIONS</div><h2>Orders in this report</h2></div></div>
+    {% if report.transactions %}<div class="data-table-wrap scroll-box"><table class="data-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th><th>Payment</th></tr></thead><tbody>{% for row in report.transactions %}<tr><td><strong>{{ row.order_number }}</strong></td><td>{{ row.date }}</td><td>{{ row.customer }}</td><td>{{ row.items }}</td><td>{{ row.status }}</td><td>₹{{ row.grand_total }}</td><td>{{ row.payment_method }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="data-empty">No orders in this range.</div>{% endif %}
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

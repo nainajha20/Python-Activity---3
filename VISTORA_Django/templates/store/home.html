@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}VISTORA — Shop with insight{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> A BETTER WAY TO DISCOVER</div>
+      <h1>Find what you love.<br><em>Know what it's worth.</em></h1>
+      <p>Thoughtful finds, clear prices and smarter shopping decisions — all in one place.</p>
+      <div class="hero-actions"><a class="btn btn-dark" href="{% url 'products' %}">Explore the collection <span>↗</span></a><a class="text-link" href="{% url 'price_compare' %}">Compare prices <span>→</span></a></div>
+      <div class="hero-proof"><div class="proof-avatars"><span>V</span><span>✳</span><span>◇</span></div><span>Curated picks for everyday living</span></div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-image-main"><img src="{% static 'images/headphones.jpg' %}" alt="Studio wireless headphones"></div>
+      <div class="hero-floating-card"><span class="floating-label">THE VISTORA EDIT</span><strong>Good design.<br>Clear choices.</strong><span class="floating-arrow">↗</span></div>
+      <div class="hero-circle">SHOP<br>SMARTER</div>
+    </div>
+  </div>
+</section>
+
+<section class="section container category-section">
+  <div class="section-heading"><div><div class="eyebrow">BROWSE YOUR WAY</div><h2>Explore categories</h2></div><a class="text-link" href="{% url 'products' %}">View all products ↗</a></div>
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-tile" href="{% url 'products' %}?category={{ category.id }}"><span class="category-symbol">{{ category.symbol }}</span><span class="category-text"><strong>{{ category.name }}</strong><small>{{ category.product_count }} products</small></span><span class="category-arrow">↗</span></a>
+    {% empty %}<p class="empty-note">No categories have been added yet.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="section featured-section">
+  <div class="container">
+    <div class="section-heading"><div><div class="eyebrow">SELECTED FOR YOU</div><h2>Featured finds</h2><p class="section-subtitle">A few good things worth a closer look.</p></div><a class="text-link" href="{% url 'products' %}">Shop everything ↗</a></div>
+    <div class="product-grid">
+      {% for product in featured_products %}{% include 'store/product_card.html' %}{% empty %}<p class="empty-note">Add featured products from Manage to show them here.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="insight-strip container">
+  <div class="insight-strip-icon">✳</div>
+  <div><div class="eyebrow">SHOP WITH CONFIDENCE</div><h2>More than a product page.</h2><p>Compare listed prices, explore real customer reviews and see the details before you decide.</p></div>
+  <a class="btn btn-outline" href="{% url 'price_compare' %}">Compare prices <span>↗</span></a>
+</section>
+
+<section class="section container arrival-section">
+  <div class="section-heading"><div><div class="eyebrow">FRESH IN</div><h2>New to VISTORA</h2></div><a class="text-link" href="{% url 'products' %}">See all ↗</a></div>
+  <div class="product-grid">
+    {% for product in new_arrivals %}{% include 'store/product_card.html' %}{% empty %}<p class="empty-note">Your collection is ready for its first products.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

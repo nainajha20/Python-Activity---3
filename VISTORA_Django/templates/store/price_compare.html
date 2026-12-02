@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Price comparison — VISTORA{% endblock %}
+{% block content %}
+<section class="page-hero container"><div class="eyebrow">PRICE INTELLIGENCE</div><h1>Compare before<br><em>you choose.</em></h1><p>Review VISTORA prices alongside other listed prices. Add a permitted public product page to extract its details.</p></section>
+<section class="container compare-layout">
+  <div class="compare-intro"><div class="eyebrow">ADD A PRICE SOURCE</div><h2>Check another store</h2><p>Paste a public product page. VISTORA looks for product name, price and description metadata. Some websites block automated requests; you can enter the displayed price as a fallback.</p>
+    <form method="post" class="scrape-form">{% csrf_token %}
+      {% for field in form %}<label class="form-field"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<span class="field-errors">{{ field.errors|join:", " }}</span>{% endif %}</label>{% endfor %}
+      <button class="btn btn-dark btn-full" type="submit">Extract & save price <span>↗</span></button>
+    </form>
+    <div class="scrape-note"><strong>Access note</strong><span>Only check pages you are permitted to access. This tool does not bypass logins, CAPTCHAs or website restrictions.</span></div>
+  </div>
+  <div class="compare-results"><div class="compare-results-heading"><div><div class="eyebrow">MARKET SNAPSHOT</div><h2>{% if selected_product %}{{ selected_product.name }}{% else %}Saved price comparisons{% endif %}</h2></div>
+      <form method="get" class="compare-filter"><select name="product" onchange="this.form.submit()"><option value="">All products</option>{% for product in products %}<option value="{{ product.id }}" {% if selected_product.id == product.id %}selected{% endif %}>{{ product.name }}</option>{% endfor %}</select></form>
+    </div>
+    {% if selected_product %}<div class="vistora-price-card"><span>VISTORA listed price</span><strong>₹{{ selected_product.price|floatformat:2 }}</strong><small>Product code · {{ selected_product.sku }}</small></div>{% endif %}
+    <div class="comparison-list">
+      {% for row in comparisons %}<article class="comparison-row"><div class="comparison-product"><span class="comparison-logo">{{ row.source_name|slice:":1" }}</span><div><strong>{{ row.source_name }}</strong><small>{{ row.extracted_name|default:row.product.name }} · {{ row.captured_at|date:"d M Y, h:i A" }}</small>{% if row.description %}<small class="comparison-description">{{ row.description|truncatechars:105 }}</small>{% endif %}</div></div><div class="comparison-price">{% if row.price %}<strong>{% if row.currency == 'INR' %}₹{% else %}{{ row.currency }} {% endif %}{{ row.price|floatformat:2 }}</strong>{% else %}<strong>Price unavailable</strong>{% endif %}<span class="source-badge {{ row.source_type|lower }}">{{ row.get_source_type_display }}</span>{% if row.price and row.currency == 'INR' %}{% if row.price < row.product.price %}<span class="price-difference lower">₹{{ row.product.price|floatformat:2 }} at VISTORA · lower here</span>{% elif row.price > row.product.price %}<span class="price-difference higher">₹{{ row.product.price|floatformat:2 }} at VISTORA</span>{% else %}<span class="price-difference">Same listed price</span>{% endif %}{% elif row.price %}<span class="price-difference">Different currency</span>{% endif %}</div><div class="comparison-open">{% if row.source_url %}<a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">Open source ↗</a>{% else %}<span>—</span>{% endif %}</div></article>{% empty %}<div class="empty-state"><span>◇</span><h3>No comparison prices yet</h3><p>Add a public product page above to start comparing.</p></div>{% endfor %}
+    </div>
+    <div class="data-panel position-panel"><div class="panel-heading"><div><div class="eyebrow">PRICE POSITION</div><h2>How VISTORA compares</h2></div><span class="panel-tag">PANDAS</span></div>
+      {% include "store/_price_position.html" with rows=position_rows %}
+    </div>
+    {% if not selected_product and comparisons %}<p class="sample-note">Sample Store A and Sample Store B entries are illustrative demo values, not live retailer prices.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

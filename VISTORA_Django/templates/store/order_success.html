@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Order confirmed — VISTORA{% endblock %}
+{% block content %}
+<section class="order-success container">
+  <div class="success-icon">✓</div><div class="eyebrow">ORDER RECORDED</div><h1>Thank you, {{ order.customer.full_name|truncatewords:1 }}.</h1><p>Your VISTORA order has been saved successfully.</p>
+  <div class="order-ticket"><div class="ticket-top"><div><small>ORDER NUMBER</small><strong>{{ order.order_number }}</strong></div><div><small>ORDER DATE</small><strong>{{ order.created_at|date:"d M Y, h:i A" }}</strong></div></div>
+    <div class="ticket-items">{% for item in order.items.all %}<div><span>{{ item.product_name }} × {{ item.quantity }}</span><strong>₹{{ item.line_total|floatformat:2 }}</strong></div>{% endfor %}</div>
+    <div class="bill-line"><span>Subtotal</span><strong>₹{{ order.subtotal|floatformat:2 }}</strong></div><div class="bill-line"><span>Discount</span><strong>− ₹{{ order.discount|floatformat:2 }}</strong></div><div class="bill-line"><span>Tax</span><strong>₹{{ order.tax|floatformat:2 }}</strong></div><div class="bill-line"><span>Delivery</span><strong>₹{{ order.delivery|floatformat:2 }}</strong></div>
+    <div class="bill-total"><span>Order total</span><strong>₹{{ order.grand_total|floatformat:2 }}</strong></div>
+    <div class="payment-record"><span>Payment · {{ order.payment.get_method_display }}</span><strong>{{ order.payment.get_status_display }}</strong></div>
+  </div>
+  <div class="success-actions"><a class="btn btn-dark" href="{% url 'products' %}">Continue shopping ↗</a><a class="btn btn-outline" href="{% url 'price_compare' %}">Compare prices</a></div>
+</section>
+{% endblock %}
